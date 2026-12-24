@@ -1,0 +1,28 @@
+@startuml
+left to right direction
+actor "Читатель" as R
+actor "Библиотекарь" as L
+actor "Администратор" as A
+rectangle "Каталог библиотеки" {
+ usecase "UC1 Найти книгу" as U1
+ usecase "UC2 Посмотреть аннотацию" as U2
+ usecase "UC3 Забронировать книгу" as U3
+ usecase "UC4 Удалить из списка" as U4
+ usecase "UC5 Проверить задолженность" as U5
+ usecase "UC6 Открыть справку" as U6
+ usecase "UC7 Выдать книгу" as U7
+ usecase "UC8 Принять книгу" as U8
+ usecase "UC9 Управлять каталогом" as U9
+}
+R -- U1
+R -- U3
+R -- U4
+R -- U5
+R -- U6
+L -- U5
+L -- U7
+L -- U8
+A -- U9
+U1 ..> U2 : <<include>>
+U3 <.. U6 : <<extend>>
+@enduml

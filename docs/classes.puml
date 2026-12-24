@@ -1,0 +1,20 @@
+@startuml
+class MainForm { -controller : LibraryController\n -UpdateView()\n -MainForm_KeyDown() }
+class DebtForm
+class LibraryController { +Search(code)\n +Remove(index)\n +Confirm()\n +Debt(card) }
+class BookCatalog { +Find(code) }
+class Book { +Code\n +Author\n +Title\n +Note }
+class Reservation { +Items\n +Add(book) }
+class AudioNotifier { +PlayBeep()\n +PlayWelcome()\n +PlayError() }
+class AnimationManager { +Start()\n +Stop()\n +NextFrame() }
+class DocViewer { +Show(text)\n +ShowFile(name)\n +Close() }
+MainForm --> LibraryController
+MainForm *-- AudioNotifier
+MainForm *-- AnimationManager
+MainForm *-- DocViewer
+MainForm ..> DebtForm
+LibraryController *-- BookCatalog
+LibraryController *-- Reservation
+BookCatalog o-- Book
+Reservation o-- Book
+@enduml
