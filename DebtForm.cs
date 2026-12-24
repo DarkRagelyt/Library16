@@ -2,17 +2,16 @@ namespace Library16;
 
 public class DebtForm : Form
 {
-    public DebtForm(LibraryController controller)
+    public DebtForm(LibraryController controller, string card)
     {
-        Text = "Задолженность читателя";
-        ClientSize = new Size(420, 170);
+        Text = "Мой профиль";
+        ClientSize = new Size(560, 320);
+        MinimumSize = new Size(420, 260);
         StartPosition = FormStartPosition.CenterParent;
-        var tbCard = new TextBox { Bounds = new(20, 20, 200, 30), PlaceholderText = "Номер билета" };
-        var btnCheck = new Button { Text = "Проверить", Bounds = new(240, 15, 150, 60) };
-        var lblResult = new Label { Bounds = new(20, 90, 380, 60) };
-        btnCheck.Click += (_, _) => lblResult.Text = controller.Debt(tbCard.Text.Trim());
-        Controls.AddRange(new Control[] { tbCard, btnCheck, lblResult });
-        AcceptButton = btnCheck;
+        var lblCard = new Label { Text = $"Читательский билет № {card}", Dock = DockStyle.Top, Height = 40, Font = new Font("Segoe UI", 14) };
+        var tbBooks = new TextBox { Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Vertical, Dock = DockStyle.Fill, Text = controller.Profile(card) };
+        var btnExit = new Button { Text = "Выйти из билета", Dock = DockStyle.Bottom, Height = 60, DialogResult = DialogResult.Abort };
+        Controls.AddRange(new Control[] { tbBooks, lblCard, btnExit });
         KeyPreview = true;
         KeyDown += (_, e) => { if (e.KeyCode == Keys.Escape) Close(); };
     }

@@ -1,56 +1,49 @@
 namespace Library16;
 
-public class MainForm : Form
+public partial class MainForm : Form
 {
-    private readonly ListBox lbItems = new() { Bounds = new(20, 110, 480, 250) };
-    private readonly TextBox tbCode = new() { Bounds = new(20, 60, 200, 30), PlaceholderText = "Код книги" };
-    private readonly Label lblTotal = new() { Bounds = new(20, 370, 480, 40), Font = new Font("Segoe UI", 18), Text = "Книг в брони: 0" };
-    private readonly Label lblStatus = new() { Bounds = new(20, 15, 850, 30), Text = "Введите код книги (101–104) и нажмите Enter" };
-    private readonly Button btnSearch = Make("Найти", 20), btnBook = Make("Забронировать", 190),
-        btnRemove = Make("Удалить", 360), btnDebt = Make("Задолженность", 530), btnHelp = Make("Справка", 700);
-    private readonly PictureBox picHint = new() { Bounds = new(520, 60, 350, 160) };
-    private readonly RichTextBox rtfDoc = new() { Bounds = new(520, 230, 350, 180), ReadOnly = true, Visible = false };
-    private readonly System.Windows.Forms.Timer tmrAnimation = new() { Interval = 300 };
-
-    private readonly System.Windows.Forms.Timer tmrBlink = new() { Interval = 300 };
     private int blinks;
-
+    private string card = "";
     private readonly LibraryController controller = new();
     private readonly AudioNotifier audio = new();
     private readonly AnimationManager animation;
     private readonly DocViewer viewer;
 
-    private static Button Make(string text, int x) => new() { Text = text, Bounds = new(x, 430, 160, 65) };
-
     public MainForm()
     {
-        Text = "Городская библиотека им. Пушкина";
-        ClientSize = new Size(890, 515);
-        Font = new Font("Segoe UI", 11);
-        KeyPreview = true;
-        Controls.AddRange(new Control[] { lblStatus, tbCode, lbItems, lblTotal, picHint, rtfDoc,
-            btnSearch, btnBook, btnRemove, btnDebt, btnHelp });
+        InitializeComponent();
         animation = new AnimationManager(picHint, tmrAnimation);
         viewer = new DocViewer(rtfDoc);
+        Shown += (_, _) => { audio.PlayWelcome(); Login(); };
+    }
 
-        btnSearch.Click += btnSearch_Click;
-        btnBook.Click += btnBook_Click;
-        btnRemove.Click += btnRemove_Click;
-        btnDebt.Click += btnDebt_Click;
-        btnHelp.Click += btnHelp_Click;
-        tbCode.KeyPress += tbCode_KeyPress;
-        KeyDown += MainForm_KeyDown;
-        tmrAnimation.Tick += tmrAnimation_Tick;
-        tmrBlink.Tick += tmrBlink_Tick;
+    private void Login()
+    {
+        using var window = new LoginForm("Вход читателя", "Номер читательского билета");
+        if (window.ShowDialog(this) != DialogResult.OK) { Close(); return; }
+        card = window.Value;
+    }
+
+    private void btnStaff_Click(object? sender, EventArgs e)
+    {
+        using var password = new LoginForm("Вход для сотрудника", "Пароль", true);
+        if (password.ShowDialog(this) != DialogResult.OK) return;
+        if (password.Value != "1234") { Report("Неверный пароль"); audio.PlayError(); return; }
+        using var window = new StaffForm(controller);
+        window.ShowDialog(this);
     }
 
     private void btnSearch_Click(object? sender, EventArgs e)
     {
+        if (tbCode.Text == "") { viewer.Show(controller.CatalogText()); Report("Весь каталог"); return; }
         var book = controller.Search(tbCode.Text);
         if (book == null) { Report("Книга не найдена"); audio.PlayError(); return; }
-        controller.Reservation.Add(book);
-        viewer.Show($"{book.Title}\n{book.Author}\n\n{book.Note}");
+        int free = controller.Available(book);
+        var status = free > 0 ? $"В наличии: {free}" : "Нет в наличии";
+        viewer.Show($"{book.Title}\n{book.Author}\n{status}\n\n{book.Note}");
         tbCode.Clear();
+        if (free == 0) { Report($"«{book.Title}»: нет в наличии"); audio.PlayError(); return; }
+        if (!controller.Reservation.Add(book)) { Report("Эта книга уже в списке"); return; }
         animation.Start();
         audio.PlayBeep();
         UpdateView();
@@ -59,9 +52,10 @@ public class MainForm : Form
 
     private void btnBook_Click(object? sender, EventArgs e)
     {
-        if (!controller.Confirm()) { Report("Список пуст"); audio.PlayError(); return; }
+        var message = controller.Confirm(card, out bool ok);
+        Report(message);
+        if (!ok) { audio.PlayError(); return; }
         UpdateView();
-        Report("Бронь подтверждена");
         blinks = 0;
         tmrBlink.Start();
         audio.PlayWelcome();
@@ -75,8 +69,16 @@ public class MainForm : Form
 
     private void btnDebt_Click(object? sender, EventArgs e)
     {
-        using var window = new DebtForm(controller);
-        window.ShowDialog(this);
+        using var window = new DebtForm(controller, card);
+        if (window.ShowDialog(this) != DialogResult.Abort) return;
+        controller.Reservation.Items.Clear();
+        animation.Stop();
+        picHint.Image = null;
+        viewer.Close();
+        tbCode.Clear();
+        UpdateView();
+        Report("Введите код книги и нажмите Enter");
+        Login();
     }
 
     private void btnHelp_Click(object? sender, EventArgs e)
