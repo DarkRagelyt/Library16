@@ -12,6 +12,9 @@ public class MainForm : Form
     private readonly RichTextBox rtfDoc = new() { Bounds = new(520, 230, 350, 180), ReadOnly = true, Visible = false };
     private readonly System.Windows.Forms.Timer tmrAnimation = new() { Interval = 300 };
 
+    private readonly System.Windows.Forms.Timer tmrBlink = new() { Interval = 300 };
+    private int blinks;
+
     private readonly LibraryController controller = new();
     private readonly AudioNotifier audio = new();
     private readonly AnimationManager animation;
@@ -38,6 +41,7 @@ public class MainForm : Form
         tbCode.KeyPress += tbCode_KeyPress;
         KeyDown += MainForm_KeyDown;
         tmrAnimation.Tick += tmrAnimation_Tick;
+        tmrBlink.Tick += tmrBlink_Tick;
     }
 
     private void btnSearch_Click(object? sender, EventArgs e)
@@ -58,6 +62,8 @@ public class MainForm : Form
         if (!controller.Confirm()) { Report("Список пуст"); audio.PlayError(); return; }
         UpdateView();
         Report("Бронь подтверждена");
+        blinks = 0;
+        tmrBlink.Start();
         audio.PlayWelcome();
     }
 
@@ -98,6 +104,12 @@ public class MainForm : Form
     }
 
     private void tmrAnimation_Tick(object? sender, EventArgs e) => animation.NextFrame();
+
+    private void tmrBlink_Tick(object? sender, EventArgs e)
+    {
+        lblStatus.Visible = !lblStatus.Visible;
+        if (++blinks >= 6) tmrBlink.Stop();
+    }
 
     private void Report(string text) => lblStatus.Text = text;
 
