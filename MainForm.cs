@@ -12,6 +12,7 @@ public partial class MainForm : Form
     public MainForm()
     {
         InitializeComponent();
+        ApplyTheme();
         animation = new AnimationManager(picHint, tmrAnimation);
         viewer = new DocViewer(rtfDoc);
         Shown += (_, _) => { audio.PlayWelcome(); Login(); };
@@ -24,13 +25,63 @@ public partial class MainForm : Form
         card = window.Value;
     }
 
+    // кнопка администратора: только добавление книг
     private void btnStaff_Click(object? sender, EventArgs e)
     {
-        using var password = new LoginForm("Вход для сотрудника", "Пароль", true);
+        using var password = new LoginForm("Вход администратора", "Пароль", true);
         if (password.ShowDialog(this) != DialogResult.OK) return;
-        if (password.Value != "1234") { Report("Неверный пароль"); audio.PlayError(); return; }
+        if (password.Value != "1234") { Report("Неверный пароль администратора"); audio.PlayError(); return; }
+        using var window = new AdminForm(controller);
+        window.ShowDialog(this);
+    }
+
+    private void btnEmployee_Click(object? sender, EventArgs e)
+    {
+        using var password = new LoginForm("Вход сотрудника", "Пароль", true);
+        if (password.ShowDialog(this) != DialogResult.OK) return;
+        if (password.Value != "1234") { Report("Неверный пароль сотрудника"); audio.PlayError(); return; }
         using var window = new StaffForm(controller);
         window.ShowDialog(this);
+    }
+
+    private void ApplyTheme()
+    {
+        BackColor = Color.FromArgb(235, 243, 249);
+        ForeColor = Color.FromArgb(35, 54, 72);
+        lblStatus.BackColor = Color.FromArgb(35, 78, 112);
+        lblStatus.ForeColor = Color.White;
+        lblStatus.Font = new Font("Segoe UI", 10, FontStyle.Bold);
+        lblStatus.TextAlign = ContentAlignment.MiddleLeft;
+        lblStatus.Padding = new Padding(10, 0, 0, 0);
+        tbCode.BackColor = Color.White;
+        tbCode.ForeColor = Color.FromArgb(35, 54, 72);
+        lbItems.BackColor = Color.White;
+        lbItems.ForeColor = Color.FromArgb(35, 54, 72);
+        lbItems.BorderStyle = BorderStyle.FixedSingle;
+        lblTotal.ForeColor = Color.FromArgb(36, 75, 110);
+        lblTotal.Font = new Font("Segoe UI", 16, FontStyle.Bold);
+        picHint.BackColor = Color.FromArgb(218, 231, 241);
+        rtfDoc.BackColor = Color.FromArgb(248, 251, 253);
+        rtfDoc.ForeColor = Color.FromArgb(45, 65, 82);
+        StyleButton(btnSearch, Color.FromArgb(40, 125, 165));
+        StyleButton(btnBook, Color.FromArgb(55, 145, 115));
+        StyleButton(btnRemove, Color.FromArgb(190, 105, 75));
+        StyleButton(btnDebt, Color.FromArgb(92, 111, 160));
+        StyleButton(btnHelp, Color.FromArgb(105, 125, 145));
+        StyleButton(btnStaff, Color.FromArgb(126, 91, 155));
+        btnStaff.Text = "Администратор";
+        StyleButton(btnEmployee, Color.FromArgb(70, 120, 145));
+        pnlButtons.BackColor = Color.FromArgb(235, 243, 249);
+    }
+
+    private static void StyleButton(Button button, Color color)
+    {
+        button.BackColor = color;
+        button.ForeColor = Color.White;
+        button.FlatStyle = FlatStyle.Flat;
+        button.FlatAppearance.BorderSize = 0;
+        button.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+        button.Cursor = Cursors.Hand;
     }
 
     private void btnSearch_Click(object? sender, EventArgs e)

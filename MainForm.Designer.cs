@@ -25,6 +25,7 @@ partial class MainForm
         btnDebt = new System.Windows.Forms.Button();
         btnHelp = new System.Windows.Forms.Button();
         btnStaff = new System.Windows.Forms.Button();
+        btnEmployee = new System.Windows.Forms.Button();
         tmrAnimation = new System.Windows.Forms.Timer(components);
         tmrBlink = new System.Windows.Forms.Timer(components);
         pnlButtons = new System.Windows.Forms.TableLayoutPanel();
@@ -90,7 +91,7 @@ partial class MainForm
         btnStaff.Dock = System.Windows.Forms.DockStyle.Fill;
         btnStaff.Size = new System.Drawing.Size(135, 65);
         btnStaff.TabIndex = 11;
-        btnStaff.Text = "Сотрудник";
+        btnStaff.Text = "Администратор";
         tbCode.PlaceholderText = "Код книги";
         lblTotal.Font = new System.Drawing.Font("Segoe UI", 18F);
         rtfDoc.ReadOnly = true;
@@ -105,6 +106,7 @@ partial class MainForm
         btnDebt.Click += btnDebt_Click;
         btnHelp.Click += btnHelp_Click;
         btnStaff.Click += btnStaff_Click;
+        btnEmployee.Click += btnEmployee_Click;
         tbCode.KeyPress += tbCode_KeyPress;
         AutoScaleDimensions = new System.Drawing.SizeF(8F, 20F);
         AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
@@ -123,14 +125,15 @@ partial class MainForm
         pnlButtons.Name = "pnlButtons";
         pnlButtons.Location = new System.Drawing.Point(17, 427);
         pnlButtons.Size = new System.Drawing.Size(856, 72);
-        pnlButtons.ColumnCount = 6;
+        pnlButtons.ColumnCount = 7;
         pnlButtons.RowCount = 1;
-        pnlButtons.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 16.66F));
-        pnlButtons.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 16.66F));
-        pnlButtons.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 16.66F));
-        pnlButtons.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 16.66F));
-        pnlButtons.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 16.66F));
-        pnlButtons.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 16.66F));
+        pnlButtons.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 14.2857F));
+        pnlButtons.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 14.2857F));
+        pnlButtons.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 14.2857F));
+        pnlButtons.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 14.2857F));
+        pnlButtons.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 14.2857F));
+        pnlButtons.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 14.2857F));
+        pnlButtons.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 14.2857F));
         pnlButtons.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
         pnlButtons.Controls.Add(btnSearch, 0, 0);
         pnlButtons.Controls.Add(btnBook, 1, 0);
@@ -138,6 +141,11 @@ partial class MainForm
         pnlButtons.Controls.Add(btnDebt, 3, 0);
         pnlButtons.Controls.Add(btnHelp, 4, 0);
         pnlButtons.Controls.Add(btnStaff, 5, 0);
+        btnEmployee.Name = "btnEmployee";
+        btnEmployee.Text = "Сотрудник";
+        btnEmployee.Dock = System.Windows.Forms.DockStyle.Fill;
+        btnEmployee.TabIndex = 12;
+        pnlButtons.Controls.Add(btnEmployee, 6, 0);
         pnlButtons.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
         lbItems.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
         lblTotal.Anchor = System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left;
@@ -162,6 +170,7 @@ partial class MainForm
     private System.Windows.Forms.Button btnDebt;
     private System.Windows.Forms.Button btnHelp;
     private System.Windows.Forms.Button btnStaff;
+    private System.Windows.Forms.Button btnEmployee;
     private System.Windows.Forms.TableLayoutPanel pnlButtons;
     private System.Windows.Forms.Timer tmrAnimation;
     private System.Windows.Forms.Timer tmrBlink;

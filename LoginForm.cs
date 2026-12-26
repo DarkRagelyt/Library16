@@ -13,7 +13,8 @@ public class LoginForm : Form
         StartPosition = FormStartPosition.CenterParent;
         tbValue.PlaceholderText = hint;
         tbValue.UseSystemPasswordChar = secret;
-        tbValue.KeyPress += (_, e) => e.Handled = !char.IsDigit(e.KeyChar) && !char.IsControl(e.KeyChar);
+        if (!secret)
+            tbValue.KeyPress += (_, e) => e.Handled = !char.IsDigit(e.KeyChar) && !char.IsControl(e.KeyChar);
         var btnOk = new Button { Text = "Войти", Bounds = new(20, 62, 300, 60) };
         btnOk.Click += (_, _) => { if (Value != "") DialogResult = DialogResult.OK; };
         Controls.AddRange(new Control[] { tbValue, btnOk });

@@ -78,8 +78,9 @@ public class LibraryController
         return "Книга принята";
     }
 
-    public bool AddBook(string code, string author, string title) =>
-        code != "" && author != "" && title != "" && Catalog.Add(new Book(code, author, title, 1, "Аннотация пока не добавлена."));
+    public bool AddBook(string code, string author, string title, int copies = 1, string note = "") =>
+        code != "" && author != "" && title != "" && copies >= 0 &&
+        Catalog.Add(new Book(code, author, title, copies, string.IsNullOrWhiteSpace(note) ? "Аннотация пока не добавлена." : note));
 
     public string Profile(string card)
     {
